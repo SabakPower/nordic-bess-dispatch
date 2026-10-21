@@ -1,0 +1,1 @@
+This project is about the BESS  SE3 day-ahead dipatch model with FCR-D and revenue waterfall chart in Nordics. 
