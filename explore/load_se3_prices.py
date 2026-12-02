@@ -9,28 +9,28 @@
 import requests
 import pandas as pd
 def main():
-    response = requests.get("https://api.energy-charts.info/price?bzn=SE3&start=2026-10-19&end=2026-10-19")
+    response = requests.get("https://api.energy-charts.info/price?bzn=SE3&start=2026-10-19&end=2026-10-25")
     data = response.json()
+    print("Unit:",data["unit"])
 
     df = pd.DataFrame(data)
-    # Show the unix_seconds time in utc
+    
     df["t_utc"] = pd.to_datetime(df["unix_seconds"], unit="s", utc=True)
-    #transfer the utc to stockholm timezone
+   
     df["t_stockholm"] = df["t_utc"].dt.tz_convert("Europe/Stockholm")
-    # set index to stockholm time
+    
     df = df.set_index("t_stockholm")
-    df = df.drop(columns = ["license_info"])
-    df = df.drop(columns = ["deprecated"])
-    #print first line of index
-    print(df.index[0]) 
-    #print last line of index
-    print(df.index[-1])
+    df = df.drop(columns = ["license_info", "deprecated","unit"])
+    
+    print(df.index[0])  
+    
+    print(df.index[-1])  
 
-    print(df.shape)
+    print(df.shape) 
     print(df.head())
     print(df.tail())
 
-    expected_rows = 96
+    expected_rows = 676
     if len(df) != expected_rows:
         print(f"Warning: Expected {expected_rows} rows, but received {len(df)}.")
 
