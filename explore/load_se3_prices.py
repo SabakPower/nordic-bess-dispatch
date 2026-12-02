@@ -20,6 +20,14 @@ def main():
     df["t_stockholm"] = df["t_utc"].dt.tz_convert("Europe/Stockholm")
     
     df = df.set_index("t_stockholm")
+    row_per_day = df.groupby(df.index.date).size() 
+    print(row_per_day) # 2026-10-19    96
+                       # 2026-10-20    96
+                       # 2026-10-21    96
+                       # 2026-10-22    96
+                       # 2026-10-23    96
+                       # 2026-10-24    96
+                       # 2026-10-25    100       
     df = df.drop(columns = ["license_info", "deprecated","unit"])
     
     print(df.index[0])  
