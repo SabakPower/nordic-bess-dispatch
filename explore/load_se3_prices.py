@@ -16,18 +16,18 @@ def main():
     df = pd.DataFrame(data)
     
     df["t_utc"] = pd.to_datetime(df["unix_seconds"], unit="s", utc=True)
-   
     df["t_stockholm"] = df["t_utc"].dt.tz_convert("Europe/Stockholm")
     
     df = df.set_index("t_stockholm")
-    row_per_day = df.groupby(df.index.date).size() 
-    print(row_per_day) # 2026-10-19    96
-                       # 2026-10-20    96
-                       # 2026-10-21    96
-                       # 2026-10-22    96
-                       # 2026-10-23    96
-                       # 2026-10-24    96
-                       # 2026-10-25    100       
+    expected_rows = 676
+    if len(df) != expected_rows:
+        print(f"Warning: Expected {expected_rows} rows, but received {len(df)}.")
+    row_per_day = df.groupby(df.index.date).size()
+    daily_min = df.groupby(df.index.date)["price"].min()
+    daily_max = df.groupby(df.index.date)["price"].max()
+    print(row_per_day)
+    print(f"\nMax Price:\n{daily_max}\n\nMin Price:\n{daily_min}\n\nSpread:\n{daily_max - daily_min}")
+
     df = df.drop(columns = ["license_info", "deprecated","unit"])
     
     print(df.index[0])  
@@ -38,8 +38,5 @@ def main():
     print(df.head())
     print(df.tail())
 
-    expected_rows = 676
-    if len(df) != expected_rows:
-        print(f"Warning: Expected {expected_rows} rows, but received {len(df)}.")
 
 main()
