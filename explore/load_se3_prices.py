@@ -1,10 +1,12 @@
 #Import requests and pandas using pd as pandas alias
-#Send a GET request to the SE3 Price API URL: https://api.energy-charts.info/price?bzn=SE3&start=2026-10-19&end=2026-10-19 and save the response in variable "response"
+#Send a GET request to the SE3 Price API URL: https://api.energy-charts.info/price?bzn=SE3&start=2026-10-19&end=2026-10-25 and save the response in variable "response"
 #JSON from API convert the response into python dictionary called "data"
 #Then convert the "data" into a DataFrame called "df"
-#show the time in utc, convert utc to stockholm time, drop the two columns (license_info, deprecated), put stockholm time in index and print first and last time value
-#output: DataFrame shape, first and last 5 rows
-#validate with number of rows, check if DataFrame has 96 rows, if not print a number of actual rows
+#show the time in utc, convert utc to stockholm time, drop the three columns (license_info, deprecated,unit), put stockholm time in index and print first and last time value
+#Group by the date of the index and results  we printed
+#output: print rows per day, since it's DST one day has 100 intervals, print price in EUR/MWh max and min per day and calculate the spread
+    # DataFrame shape, first and last 5 rows, 
+#validate with number of rows, check if DataFrame has 676 rows, if not print a number of actual rows
 
 import requests
 import pandas as pd
