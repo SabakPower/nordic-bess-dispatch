@@ -16,7 +16,7 @@ import sys
 import requests
 import pandas as pd
 
-def main():
+def load_prices():
     response = requests.get("https://api.energy-charts.info/price?bzn=SE3&start=2026-10-20&end=2026-10-20")
    
     data = response.json()
@@ -34,8 +34,13 @@ def main():
 
     periods = range(1, len(df) + 1)
     price = dict(zip(periods,df["price"]))
-    print("Periods in price dict:", len(price))
-    print(price[1], "EUR/MWh", df.index[0])
-    print(price[96], "EUR/MWh", df.index[-1])
+    print("Interval 1:", price[1], "EUR/MWh", df.index[0])
+    print("Interval 96:",price[96], "EUR/MWh", df.index[-1])
+    return price
+
+
+def main():
+    price = load_prices()
+    print("Periods in price:", len(price))
 
 main()
