@@ -1,0 +1,41 @@
+# Date: 2026-10-20, because it has a price spread of 143.21 EUR/MWh 96 periods
+# Prices: dict, keyed by period number 1–96. 96 entries
+# Periods: 
+    # list, values 1 to 96. Decision variables: 3 × 96 = 288 (charge, discharge, soc)
+    # Constraints: 96 balance + 1 end = 97 
+    # End line: prob += soc[periods[-1]] >= soc_0
+# Unchanged parameters: 
+    # P_max = 1 MW, P_min = 0 MW, eta_c = eta_d = 0.949, 
+    # soc_min = 0.1 MWh, soc_max = 0.95 MWh, soc_0 = 0.5 MWh, dt = 0.25 h
+# Prediction: 
+    # 0.85 / 0.237 = 3.59, so 4 charge periods per cycle (3 at full power, the last partial)
+    # Two cycles, charging in the valleys and discharging into the morning and evening peaks
+    # About 8 charge periods
+
+import sys
+import requests
+import pandas as pd
+
+def main():
+    response = requests.get("https://api.energy-charts.info/price?bzn=SE3&start=2026-10-20&end=2026-10-20")
+   
+    data = response.json()
+    print("Unit:",data["unit"])
+
+    df = pd.DataFrame(data)
+    df["t_utc"] = pd.to_datetime(df["unix_seconds"], unit="s", utc=True)
+    df["t_stockholm"] = df["t_utc"].dt.tz_convert("Europe/Stockholm")
+
+    df = df.set_index("t_stockholm")
+    expected_rows = 96
+    if len(df) != expected_rows:
+        sys.exit(f"Expected {expected_rows} rows, but received {len(df)}")
+    df = df.drop(columns = ["license_info", "deprecated","unit"])
+
+    periods = range(1, len(df) + 1)
+    price = dict(zip(periods,df["price"]))
+    print("Periods in price dict:", len(price))
+    print(price[1], "EUR/MWh", df.index[0])
+    print(price[96], "EUR/MWh", df.index[-1])
+
+main()
