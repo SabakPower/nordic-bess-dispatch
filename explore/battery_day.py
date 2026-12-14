@@ -15,6 +15,7 @@
 import sys
 import requests
 import pandas as pd
+from pulp import *
 
 def load_prices():
     response = requests.get("https://api.energy-charts.info/price?bzn=SE3&start=2026-10-20&end=2026-10-20")
@@ -41,6 +42,25 @@ def load_prices():
 
 def main():
     price = load_prices()
+    periods = list(price.keys())
+    print("First period:",periods[0],"\nLast period:",periods[-1])
     print("Periods in price:", len(price))
+
+    prob = LpProblem("BESS_dispatch_SE3_One_day", LpMaximize)
+    
+    P_min = 0 # MW
+    P_max = 1 # MW
+    eta_c = 0.949 # one way efficiency without any unit
+    eta_d = 0.949 # one way efficiency without any unit
+    soc_0 = 0.5 # MWh
+    soc_min = 0.1 # MWh
+    soc_max = 0.95 # MWh
+    dt = 0.25 # hr
+
+    charge = prob.add_variable_dict("charge",(periods,),P_min,P_max,LpContinuous)
+    discharge = prob.add_variable_dict("discharge",(periods,),P_min,P_max,LpContinuous)
+    soc = prob.add_variable_dict("Soc",(periods,),soc_min,soc_max,LpContinuous)
+
+    prob += lpSum([price[t]*discharge[t]*dt-price[t]*charge[t]*dt for t in periods])
 
 main()
