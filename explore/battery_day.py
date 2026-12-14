@@ -63,4 +63,12 @@ def main():
 
     prob += lpSum([price[t]*discharge[t]*dt-price[t]*charge[t]*dt for t in periods])
 
+    for t in periods:
+        if t == 1:
+            prev = soc_0
+        else:
+            prev = soc[t-1]
+        prob += soc[t]== prev + charge[t] * dt * eta_c - discharge[t] * dt / eta_d
+    prob += soc[periods[-1]] >=soc_0
+
 main()
