@@ -77,4 +77,18 @@ def main():
 
     for t in periods:
         print(t, value(charge[t]),"MW",value(discharge[t]),"MW",value(soc[t]), "MWh")
+
+    tol = 1e-6 # MW
+    charge_periods = 0
+    discharge_periods = 0
+    for t in periods:
+        if value(charge[t]) > tol:
+            charge_periods = charge_periods +1
+        if value(discharge[t]) > tol:
+            discharge_periods = discharge_periods + 1
+    print("Charge periods:", charge_periods)
+    print("Discharge periods:", discharge_periods)
+
+
+
 main()
