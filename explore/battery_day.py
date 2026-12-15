@@ -78,7 +78,7 @@ def main():
     for t in periods:
         print(t, value(charge[t]),"MW",value(discharge[t]),"MW",value(soc[t]), "MWh")
 
-    tol = 1e-6 # MW
+    tol = 1e-6 # MW or MWh 
     charge_periods = 0
     discharge_periods = 0
     for t in periods:
@@ -86,9 +86,25 @@ def main():
             charge_periods = charge_periods +1
         if value(discharge[t]) > tol:
             discharge_periods = discharge_periods + 1
+    print("\nChecks:")
     print("Charge periods:", charge_periods)
     print("Discharge periods:", discharge_periods)
 
+    soc_values = []
+    for t in periods:
+        soc_values.append(value(soc[t]))
+    print("Minimum SoC:", min(soc_values), "MWh")
+    print("Maximum SoC:", max(soc_values), "MWh")
+
+    if min(soc_values) >= soc_min - tol and max(soc_values) <= soc_max + tol:
+        print("SoC window check: PASS")
+    else:
+        print("SoC window check: FAIL")
+
+    if soc_values[-1] >= soc_0 -tol:
+        print("Final SoC check: PASS")
+    else:
+        print("Final SoC check: FAIL")
 
 
 main()
