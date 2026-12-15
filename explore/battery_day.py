@@ -71,4 +71,10 @@ def main():
         prob += soc[t]== prev + charge[t] * dt * eta_c - discharge[t] * dt / eta_d
     prob += soc[periods[-1]] >=soc_0
 
+    stats = prob.solve()
+    print("Status:", stats.status_str)
+    print("Revenue:", value(prob.objective), "EUR") # Prediction: range 80 - 160 EUR
+
+    for t in periods:
+        print(t, value(charge[t]),"MW",value(discharge[t]),"MW",value(soc[t]), "MWh")
 main()
