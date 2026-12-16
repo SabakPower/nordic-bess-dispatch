@@ -45,6 +45,7 @@ def main():
     periods = list(price.keys())
     print("First period:",periods[0],"\nLast period:",periods[-1])
     print("Periods in price:", len(price))
+    
 
     prob = LpProblem("BESS_dispatch_SE3_One_day", LpMaximize)
     
@@ -72,6 +73,10 @@ def main():
     prob += soc[periods[-1]] >=soc_0
 
     stats = prob.solve()
+    for t in [1,17,96]:
+        money = price[t] * value(discharge[t]) * dt - price[t] *value(charge[t]) * dt
+        print("t",t,":", money, "EUR")
+
     print("Status:", stats.status_str)
     print("Revenue:", value(prob.objective), "EUR") # Prediction: range 80 - 160 EUR
 
@@ -108,3 +113,7 @@ def main():
 
 
 main()
+
+# t1: 0.5 MWh − 0.5184 MW × 0.25 h / 0.949 = 0.3634 MWh (solver 0.36343519) ✓ | grid 0.1296 MWh × 98.83 EUR/MWh = +12.81 EUR ✓
+# t17: 0.1 MWh + 1 MW × 0.25 h × 0.949 = 0.33725 MWh (solver 0.33725) ✓ | grid 0.25 MWh × 85.0 EUR/MWh = −21.25 EUR ✓
+# t96: 0.26275 MWh + 1 MW × 0.25 h × 0.949 = 0.5 MWh (solver 0.5) ✓ | grid 0.25 MWh × 41.92 EUR/MWh = −10.48 EUR ✓
