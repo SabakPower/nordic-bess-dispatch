@@ -42,6 +42,12 @@ def main():
     print("Total number of rows:",rows)
     print(row_per_day)
 
+    for d, day_df in df.groupby(df.index.date):
+        periods = range(1,len(day_df) + 1)
+        price = dict(zip(periods,day_df["price"]))
+
+        print(d,len(periods), price[1], price[len(periods)])
+
 main()
 
 
