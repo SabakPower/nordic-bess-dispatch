@@ -1,4 +1,3 @@
-
 # Date: start: 2026-10-01 / end: 2026-10-31. 
         # Number of days 31.
         # 96 periods in every day, except October 25 we have 100 periods transition day DST. 
@@ -22,3 +21,29 @@
 # Predictions:
         # Revenue (EUR): Weekdays = 2,354 - 3,146 EUR / Saturday = 290 EUR / Sunday = 44 EUR 
             # Month total range = 2,688 - 3,480 EUR / average per day = 86.7 - 112.3 EUR
+
+
+import requests
+import pandas as pd 
+from pulp import *
+
+def main():
+    
+    response = requests.get("https://api.energy-charts.info/price?bzn=SE3&start=2026-10-01&end=2026-10-31")
+    data = response.json()
+    df = pd.DataFrame(data)
+
+    df["t_utc"] = pd.to_datetime(df["unix_seconds"], unit = "s", utc = True)
+    df["t_stockholm"] = df["t_utc"].dt.tz_convert("Europe/Stockholm")
+    df = df.set_index("t_stockholm")
+
+    rows = len(df)
+    row_per_day = df.groupby(df.index.date).size()
+    print("Total number of rows:",rows)
+    print(row_per_day)
+
+main()
+
+
+
+
