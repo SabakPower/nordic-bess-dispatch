@@ -40,9 +40,16 @@ def main():
     df = df.set_index("t_stockholm")
 
     rows = len(df)
-    row_per_day = df.groupby(df.index.date).size()
     print("Total number of rows:",rows)
-    print(row_per_day)
+
+    P_min = 0 # MW
+    P_max = 1 # MW
+    eta_c = 0.949 # one way efficiency without any unit
+    eta_d = 0.949 # one way efficiency without any unit
+    soc_0 = 0.5 # MWh
+    soc_min = 0.1 # MWh
+    soc_max = 0.95 # MWh
+    dt = 0.25 # hr
 
     for d, day_df in df.groupby(df.index.date):
         periods = range(1,len(day_df) + 1)
@@ -53,12 +60,29 @@ def main():
         duration = end - start
         expected_rows = duration.total_seconds() / 3600 * 4
 
-        print(d,len(periods), price[1], price[len(periods)])
 
         if len(day_df) !=expected_rows:
              sys.exit(f"FAIL: Expected {expected_rows}, received {len(day_df)}")
-        else:
-            print("Expected row check: Pass")
+
+        prob = LpProblem(f"BESS_SE3_{d}",LpMaximize)
+
+        charge = prob.add_variable_dict("charge",(periods,),P_min,P_max,LpContinuous)
+        discharge = prob.add_variable_dict("discharge",(periods,),P_min,P_max,LpContinuous)
+        soc = prob.add_variable_dict("Soc",(periods,),soc_min,soc_max,LpContinuous)
+
+        prob += lpSum([price[t]*discharge[t]*dt-price[t]*charge[t]*dt for t in periods])
+
+        for t in periods:
+            if t == 1:
+                prev = soc_0
+            else:
+                prev = soc[t-1]
+            prob += soc[t] == prev + charge[t] * dt * eta_c - discharge[t] * dt / eta_d
+        prob += soc[periods[-1]] >= soc_0
+
+        stats = prob.solve(COIN_CMD(msg=False))
+
+        print(f"{d} | periods: {len(periods)} | {stats.status_str} | revenue: {value(prob.objective):.2f} EUR")
              
 main()
 
