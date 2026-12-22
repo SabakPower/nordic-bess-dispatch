@@ -50,6 +50,7 @@ def main():
     soc_min = 0.1 # MWh
     soc_max = 0.95 # MWh
     dt = 0.25 # hr
+    tol = 1e-6 # MW or MWh 
 
     for d, day_df in df.groupby(df.index.date):
         periods = range(1,len(day_df) + 1)
@@ -82,7 +83,15 @@ def main():
 
         stats = prob.solve(COIN_CMD(msg=False))
 
-        print(f"{d} | periods: {len(periods)} | {stats.status_str} | revenue: {value(prob.objective):.2f} EUR")
+        charge_periods = 0
+        discharge_periods = 0
+        for t in periods:
+            if value(charge[t]) > tol:
+                charge_periods = charge_periods +1
+            if value(discharge[t]) > tol:
+                discharge_periods = discharge_periods + 1
+
+        print(f"{d} | periods: {len(periods)} | {stats.status_str} | revenue: {value(prob.objective):.2f} EUR | charge: {charge_periods} | discharge: {discharge_periods}")
              
 main()
 
