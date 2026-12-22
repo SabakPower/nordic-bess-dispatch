@@ -26,6 +26,8 @@
 import requests
 import pandas as pd 
 from pulp import *
+from datetime import timedelta
+import sys
 
 def main():
     
@@ -46,8 +48,18 @@ def main():
         periods = range(1,len(day_df) + 1)
         price = dict(zip(periods,day_df["price"]))
 
+        start = pd.Timestamp(d, tz="Europe/Stockholm")
+        end = pd.Timestamp(d + timedelta(days=1), tz="Europe/Stockholm")
+        duration = end - start
+        expected_rows = duration.total_seconds() / 3600 * 4
+
         print(d,len(periods), price[1], price[len(periods)])
 
+        if len(day_df) !=expected_rows:
+             sys.exit(f"FAIL: Expected {expected_rows}, received {len(day_df)}")
+        else:
+            print("Expected row check: Pass")
+             
 main()
 
 
