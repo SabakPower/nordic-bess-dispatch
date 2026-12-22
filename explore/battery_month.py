@@ -51,6 +51,7 @@ def main():
     soc_max = 0.95 # MWh
     dt = 0.25 # hr
     tol = 1e-6 # MW or MWh 
+    month_total = 0
 
     for d, day_df in df.groupby(df.index.date):
         periods = range(1,len(day_df) + 1)
@@ -92,9 +93,13 @@ def main():
                 discharge_periods = discharge_periods + 1
 
         print(f"{d} | periods: {len(periods)} | {stats.status_str} | revenue: {value(prob.objective):.2f} EUR | charge: {charge_periods} | discharge: {discharge_periods}")
-             
-main()
 
+        month_total += value(prob.objective)
+
+    
+    print(f"\nTotal revenue: {month_total:.2f} EUR | Average per day: {month_total / 31:.2f} EUR")
+
+main()
 
 
 
