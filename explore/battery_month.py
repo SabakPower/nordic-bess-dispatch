@@ -31,7 +31,9 @@ import sys
 
 def main():
     
-    response = requests.get("https://api.energy-charts.info/price?bzn=SE3&start=2026-10-01&end=2026-10-31")
+    response = requests.get("https://api.energy-charts.info/price?bzn=SE3&start=2026-10-01&end=2026-10-31",timeout=30)
+    if response.status_code != 200:
+        sys.exit(f"The response status code is {response.status_code} not 200")
     data = response.json()
     df = pd.DataFrame(data)
 
@@ -50,8 +52,10 @@ def main():
     soc_min = 0.1 # MWh
     soc_max = 0.95 # MWh
     dt = 0.25 # hr
-    tol = 1e-6 # MW or MWh 
+    tol = 1e-6 # MW 
     month_total = 0
+    tol_eur = 0.01 # EUR
+    ref_20oct = 143.57 # EUR
 
     for d, day_df in df.groupby(df.index.date):
         periods = range(1,len(day_df) + 1)
@@ -95,6 +99,13 @@ def main():
         print(f"{d} | periods: {len(periods)} | {stats.status_str} | revenue: {value(prob.objective):.2f} EUR | charge: {charge_periods} | discharge: {discharge_periods}")
 
         month_total += value(prob.objective)
+
+        if str(d) == "2026-10-20":
+            revenue = value(prob.objective)
+            if abs(revenue - ref_20oct) <= tol_eur:
+                print("20 October check: PASS")
+            else:
+                print(f"20 October check: Fail {revenue} vs {ref_20oct}")
 
     
     print(f"\nTotal revenue: {month_total:.2f} EUR | Average per day: {month_total / 31:.2f} EUR")
